@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小星星英語智慧適性闖關站 (Starlight Adaptive English Quest)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka + Nunito + Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-bg: #F0F9FF;
+      --cream-card: #FFFDF8;
+      --blue-main: #2563EB;
+      --amber-main: #D97706;
+      --emerald-main: #10B981;
+      --rose-main: #E11D48;
+      --ink-dark: #1E293B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Fredoka', 'Nunito', 'Noto Sans TC', sans-serif;
+    }
+
+    body {
+      background-color: var(--sky-bg);
+      background-image:
+        radial-gradient(#BAE6FD 2.5px, transparent 2.5px),
+        radial-gradient(#FDE68A 2.5px, #F0F9FF 2.5px);
+      background-size: 46px 46px;
+      background-position: 0 0, 23px 23px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* 3D 實體按壓回饋按鈕物理效果 */
+    .btn-3d {
+      position: relative;
+      overflow: hidden;
+      border-bottom-width: 5px;
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), border-bottom-width 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 10px rgba(30, 41, 59, 0.08);
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.02);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.16);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      border-bottom-width: 1px;
+      box-shadow: 0 1px 3px rgba(30, 41, 59, 0.12);
+    }
+    .btn-3d:focus-visible {
+      outline: none;
+      ring: 4px solid #60A5FA;
+    }
+    .btn-3d:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* 點擊水波紋擴散特效 */
+    .tap-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      transform: scale(0);
+      animation: rippleAnim 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* 噴發粒子特效 */
+    .burst-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.5rem;
+      font-weight: 900;
+      animation: particleFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes particleFly {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+        opacity: 1;
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* 浮動加分與連擊徽章 */
+    .floating-badge {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-weight: 900;
+      text-shadow: 0 2px 0 #FFFFFF, 0 -2px 0 #FFFFFF, 2px 0 0 #FFFFFF, -2px 0 0 #FFFFFF, 0 4px 10px rgba(0,0,0,0.18);
+      animation: floatScoreUp 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes floatScoreUp {
+      0% {
+        transform: translate(-50%, 0) scale(0.6);
+        opacity: 0;
+      }
+      20% {
+        transform: translate(-50%, -18px) scale(1.15);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -78px) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* 音波跳動動畫（播放語音時） */
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 20px; }
+    }
+    .wave-bar {
+      width: 4px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: #2563EB;
+    }
+    .speaking .wave-bar {
+      animation: soundWave 0.55s ease-in-out infinite;
+    }
+    .speaking .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .speaking .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .speaking .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: gentleFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes levelUpPulse {
+      0% { transform: scale(0.85); opacity: 0; }
+      50% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-levelup {
+      animation: levelUpPulse 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes nudgeSoft {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-nudge {
+      animation: nudgeSoft 0.35s ease-in-out;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #93C5FD;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ==================== 頂部狀態與動力儀表列 ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-4 border-[#93C5FD] px-3 sm:px-5 py-2.5 shadow-xs">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌標題（點擊回首頁） -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome(event)">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FEF3C7] to-[#FDE68A] border-2 border-[#F59E0B] flex items-center justify-center text-2xl shadow-xs animate-float">
+          🌟
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-[#1E3A8A] leading-tight">
+            小星星英語智慧適性闖關站
+          </h1>
+          <p class="text-[11px] sm:text-xs font-bold text-[#2563EB]">
+            Starlight Adaptive English Quest・五年級學習扶助
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側即時正向回饋儀表：星星總數、連擊能量條、靜音鈕、回主選單 -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- 星星能量值 -->
+        <div class="flex items-center gap-1.5 bg-[#FFFBEB] border-2 border-[#FBBF24] px-3 py-1.5 rounded-2xl font-black text-xs sm:text-sm text-[#92400E]">
+          <span>⭐</span>
+          <span id="hud-stars">0</span>
+        </div>
+
+        <!-- 連擊計數器與能量槽 -->
+        <div class="flex items-center gap-2 bg-[#ECFDF5] border-2 border-[#34D399] px-3 py-1.5 rounded-2xl font-black text-xs sm:text-sm text-[#065F46]">
+          <span>🔥 連對 <span id="hud-streak" class="text-base text-[#059669]">0</span> 題</span>
+          <div class="hidden sm:flex gap-1 items-center" title="每連對 2 題難度升級！">
+            <span id="streak-pip-1" class="w-3 h-3 rounded-full bg-gray-200 border border-[#10B981] transition-all"></span>
+            <span id="streak-pip-2" class="w-3 h-3 rounded-full bg-gray-200 border border-[#10B981] transition-all"></span>
+          </div>
+        </div>
+
+        <!-- 音效靜音/開啟切換按鈕 -->
+        <button id="btn-sound" type="button" onclick="toggleSound(event)" aria-label="切換音效"
+          class="btn-3d bg-[#EFF6FF] hover:bg-[#DBEAFE] border-2 border-[#60A5FA] border-b-[#2563EB] w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-lg sm:text-xl">
+          🔊
+        </button>
+
+        <!-- 回主選單按鈕 -->
+        <button id="btn-home-nav" type="button" onclick="goHome(event)"
+          class="hidden btn-3d bg-[#F1F5F9] hover:bg-[#E2E8F0] border-2 border-[#94A3B8] border-b-[#64748B] text-[#334155] px-3 py-2 rounded-2xl font-black text-xs sm:text-sm items-center gap-1">
+          <span>🏠</span>
+          <span class="hidden sm:inline">回主選單</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 闖關模式專屬：適性難度階梯指示器 + 題數進度條 -->
+    <div id="hud-adaptive-panel" class="hidden max-w-5xl mx-auto mt-2.5 pt-2 border-t border-[#E0F2FE]">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <!-- 難度階梯視覺徽章 -->
+        <div class="flex items-center gap-1.5 text-xs font-black">
+          <span class="text-[#475569] hidden sm:inline">目前難度：</span>
+          <span id="ladder-lv1" class="px-2.5 py-0.5 rounded-full border-2 transition-all bg-[#10B981] text-white border-[#059669]">
+            🌱 Lv.1 基礎觀念
+          </span>
+          <span class="text-gray-300">➔</span>
+          <span id="ladder-lv2" class="px-2.5 py-0.5 rounded-full border-2 transition-all bg-white text-gray-400 border-gray-200">
+            🌿 Lv.2 進階應用
+          </span>
+          <span class="text-gray-300">➔</span>
+          <span id="ladder-lv3" class="px-2.5 py-0.5 rounded-full border-2 transition-all bg-white text-gray-400 border-gray-200">
+            🌳 Lv.3 綜合挑戰
+          </span>
+        </div>
+
+        <div class="text-xs sm:text-sm font-black text-[#1E40AF]">
+          <span id="hud-mode-name">🎧 聽力適性闖關</span>｜<span id="hud-q-counter">第 1 / 12 題</span>
+        </div>
+      </div>
+
+      <div class="w-full h-2.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+        <div id="hud-progress-fill" class="h-full bg-gradient-to-r from-[#38BDF8] via-[#2563EB] to-[#10B981] transition-all duration-300" style="width: 8%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容區塊 ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 flex flex-col justify-center">
+
+    <!-- 畫面 1：主選單（四大模式 + 學生資料選填） -->
+    <section id="screen-home" class="animate-pop w-full">
+      <div class="bg-white/95 rounded-[2.2rem] border-4 border-[#93C5FD] p-5 sm:p-8 shadow-xl">
+        <div class="text-center mb-6">
+          <span class="inline-block bg-[#FEF3C7] text-[#92400E] font-black text-xs sm:text-sm px-4 py-1.5 rounded-full border-2 border-[#FBBF24] mb-3">
+            ✨ 智慧適性難度調整・答對升級挑戰、答錯回到基礎穩固 ✨
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#1E3A8A] mb-2">
+            小星星英語智慧適性闖關站
+          </h2>
+          <p class="text-sm sm:text-base text-[#475569] font-bold max-w-2xl mx-auto leading-relaxed">
+            60 題國小五年級核心英語題庫！每關都從最簡單的 <strong>Lv.1 基礎觀念</strong>開始，連對 2 題自動往高難度升級；如果不小心答錯，系統會貼心降回簡單題幫你打好基礎！
+          </p>
+        </div>
+
+        <!-- 學生班級座號與姓名（選填，用於結算成就證書） -->
+        <div class="bg-[#F8FAFC] border-2 border-[#E2E8F0] rounded-3xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs sm:text-sm font-black text-[#334155] mb-1">🔢 班級／座號（選填，截圖交作業用）</label>
+            <input id="input-seat" type="text" maxlength="14" placeholder="例如：501 08號"
+              oninput="saveProfile()"
+              class="w-full px-4 py-2.5 rounded-2xl border-2 border-[#CBD5E1] bg-white text-base font-bold focus:outline-none focus:border-[#2563EB]" />
+          </div>
+          <div>
+            <label class="block text-xs sm:text-sm font-black text-[#334155] mb-1">🌈 你的名字或暱稱（選填）</label>
+            <input id="input-name" type="text" maxlength="12" placeholder="例如：小星星"
+              oninput="saveProfile()"
+              class="w-full px-4 py-2.5 rounded-2xl border-2 border-[#CBD5E1] bg-white text-base font-bold focus:outline-none focus:border-[#2563EB]" />
+          </div>
+        </div>
+
+        <!-- 四大遊戲模式 2x2 大卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <!-- Mode A: 聽力適性闖關 -->
+          <button type="button" onclick="startSession('listening', event)"
+            class="btn-3d text-left bg-gradient-to-br from-[#E0F2FE] to-[#BAE6FD] hover:from-[#BAE6FD] hover:to-[#7DD3FC] border-3 border-[#3B82F6] border-b-[#1D4ED8] rounded-[2rem] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-4xl bg-white w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-[#60A5FA] shadow-xs">
+                  🎧
+                </span>
+                <span class="bg-[#2563EB] text-white text-xs font-black px-3 py-1 rounded-full">
+                  每次 12 題・30 題庫
+                </span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#1E3A8A] mb-1">
+                🎧 聽力適性闖關
+              </h3>
+              <p class="text-xs sm:text-sm font-bold text-[#1E40AF] leading-relaxed mb-3">
+                自然發音 Phonics、日常單字時間天氣、教室指令與問答對話，附正常與慢速雙語速播放！
+              </p>
+            </div>
+            <div class="flex items-center justify-between bg-white/90 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black text-[#1D4ED8]">
+              <span>已掌握：<span id="stat-listen-mastered">0</span> / 30 題</span>
+              <span>出發聽力 ▶</span>
+            </div>
+          </button>
+
+          <!-- Mode B: 選擇閱讀適性闖關 -->
+          <button type="button" onclick="startSession('reading', event)"
+            class="btn-3d text-left bg-gradient-to-br from-[#FEF3C7] to-[#FDE68A] hover:from-[#FDE68A] hover:to-[#FCD34D] border-3 border-[#F59E0B] border-b-[#B45309] rounded-[2rem] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-4xl bg-white w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-[#F59E0B] shadow-xs">
+                  📖
+                </span>
+                <span class="bg-[#D97706] text-white text-xs font-black px-3 py-1 rounded-full">
+                  每次 12 題・30 題庫
+                </span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#78350F] mb-1">
+                📖 選擇閱讀適性闖關
+              </h3>
+              <p class="text-xs sm:text-sm font-bold text-[#92400E] leading-relaxed mb-3">
+                看圖辨識單字、短句文法配對，進階到多句情境看圖閱讀理解，循序漸進超有感！
+              </p>
+            </div>
+            <div class="flex items-center justify-between bg-white/90 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black text-[#B45309]">
+              <span>已掌握：<span id="stat-read-mastered">0</span> / 30 題</span>
+              <span>出發閱讀 ▶</span>
+            </div>
+          </button>
+
+          <!-- Mode C: 聽讀綜合適性闖關 -->
+          <button type="button" onclick="startSession('mixed', event)"
+            class="btn-3d text-left bg-gradient-to-br from-[#ECFDF5] to-[#D1FAE5] hover:from-[#D1FAE5] hover:to-[#A7F3D0] border-3 border-[#10B981] border-b-[#047857] rounded-[2rem] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-4xl bg-white w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-[#34D399] shadow-xs">
+                  🌟
+                </span>
+                <span class="bg-[#059669] text-white text-xs font-black px-3 py-1 rounded-full">
+                  每次 15 題・全範圍
+                </span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#065F46] mb-1">
+                🌟 聽讀綜合適性闖關
+              </h3>
+              <p class="text-xs sm:text-sm font-bold text-[#047857] leading-relaxed mb-3">
+                隨機交替出題「聽力＋選擇閱讀」，完整模擬真實英語情境與難度爬升挑戰！
+              </p>
+            </div>
+            <div class="flex items-center justify-between bg-white/90 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black text-[#059669]">
+              <span>總題庫掌握：<span id="stat-total-mastered">0</span> / 60 題</span>
+              <span>綜合挑戰 ▶</span>
+            </div>
+          </button>
+
+          <!-- Mode D: 錯題再練習 -->
+          <button type="button" onclick="startSession('mistakes', event)"
+            class="btn-3d text-left bg-gradient-to-br from-[#FFF1F2] to-[#FFE4E6] hover:from-[#FFE4E6] hover:to-[#FECDD3] border-3 border-[#FB7185] border-b-[#BE123C] rounded-[2rem] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-4xl bg-white w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-[#FDA4AF] shadow-xs">
+                  ❌
+                </span>
+                <span id="home-mistake-pill" class="bg-[#E11D48] text-white text-xs font-black px-3 py-1 rounded-full">
+                  待克服 0 題
+                </span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#9F1239] mb-1">
+                ❌ 錯題再練習
+              </h3>
+              <p class="text-xs sm:text-sm font-bold text-[#BE123C] leading-relaxed mb-3">
+                自動收集答錯過的題目！只要在這裡重新答對，就會跳出「成功克服！」慶祝並移除喔！
+              </p>
+            </div>
+            <div class="flex items-center justify-between bg-white/90 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black text-[#E11D48]">
+              <span>目前錯題庫：<span id="stat-mistake-count">0</span> 題</span>
+              <span>開始複習 ▶</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面 2：適性闖關答題舞台 -->
+    <section id="screen-quiz" class="hidden animate-pop w-full">
+      <!-- 動態正向鼓勵讚美橫幅（答對或升級時彈出） -->
+      <div id="praise-banner" class="hidden mb-4 rounded-3xl border-3 p-3.5 sm:p-4 text-center shadow-md animate-levelup">
+        <div id="praise-banner-text" class="text-lg sm:text-2xl font-black tracking-wide">
+          🎉 太棒了！Awesome!
+        </div>
+        <div id="praise-banner-sub" class="text-xs sm:text-sm font-bold mt-0.5"></div>
+      </div>
+
+      <div class="bg-white/95 rounded-[2.2rem] border-4 border-[#60A5FA] p-5 sm:p-7 shadow-xl">
+        <!-- 題目標籤列 + 小提示按鈕 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-level-badge" class="bg-[#ECFDF5] text-[#065F46] border-2 border-[#34D399] px-3.5 py-1 rounded-full font-black text-xs sm:text-sm">
+              🌱 Lv.1 基礎觀念
+            </span>
+            <span id="q-topic-badge" class="bg-[#EFF6FF] text-[#1E40AF] border-2 border-[#93C5FD] px-3.5 py-1 rounded-full font-black text-xs sm:text-sm">
+              🎧 聽力・自然發音
+            </span>
+          </div>
+
+          <button type="button" onclick="toggleHint(event)"
+            class="btn-3d bg-[#FEF9C3] hover:bg-[#FEF08A] text-[#854D0E] border-2 border-[#FACC15] border-b-[#CA8A04] px-4 py-1.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1.5">
+            <span>💡</span>
+            <span>小提示</span>
+          </button>
+        </div>
+
+        <!-- 小提示展開框 -->
+        <div id="hint-panel" class="hidden mb-5 bg-[#FFFBEB] border-3 border-dashed border-[#F59E0B] rounded-2xl p-4 text-sm sm:text-base font-bold text-[#78350F]">
+          <div class="flex items-start gap-2.5">
+            <span class="text-2xl shrink-0">💡</span>
+            <div id="hint-content" class="leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- 語音朗讀播放器（聽力題與閱讀題皆可使用，聽力題自動先播一次） -->
+        <div id="audio-box" class="mb-5 bg-gradient-to-r from-[#EFF6FF] to-[#E0F2FE] border-3 border-[#60A5FA] rounded-3xl p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <!-- 跳動音波指示器 -->
+              <div id="soundwave-box" class="w-11 h-11 rounded-2xl bg-white border-2 border-[#93C5FD] flex items-center justify-center gap-1 shrink-0">
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+              </div>
+              <div>
+                <div id="audio-guide-title" class="text-xs sm:text-sm font-black text-[#1E40AF]">
+                  🎧 點擊按鈕聽標準英語發音（可無限次重聽！）
+                </div>
+                <div class="text-xs font-bold text-[#3B82F6]">
+                  本題已播放：<span id="audio-play-count" class="font-black text-[#1D4ED8] text-sm">0</span> 遍
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" onclick="playTtsAudio(0.92, event)"
+                class="btn-3d bg-[#2563EB] hover:bg-[#1D4ED8] text-white border-2 border-[#1E3A8A] border-b-[#172554] px-4 py-2.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5">
+                <span>🔊</span>
+                <span>正常播放</span>
+              </button>
+
+              <button type="button" onclick="playTtsAudio(0.72, event)"
+                class="btn-3d bg-[#0EA5E9] hover:bg-[#0284C7] text-white border-2 border-[#0369A1] border-b-[#0C4A6E] px-4 py-2.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5">
+                <span>🐢</span>
+                <span>慢速播放 (0.72x)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 情境圖示與題幹文字 -->
+        <div class="mb-6 bg-[#F8FAFC] border-2 border-[#E2E8F0] rounded-3xl p-4 sm:p-6">
+          <div id="q-visual-box" class="mb-3 flex flex-col items-center justify-center text-center"></div>
+          <h3 id="q-prompt-text" class="text-lg sm:text-2xl font-black text-[#1E293B] leading-relaxed whitespace-pre-line">
+            題目載入中...
+          </h3>
+        </div>
+
+        <!-- 三選一 3D 實體觸控選項按鈕 -->
+        <div id="q-options-list" class="grid grid-cols-1 gap-3.5 mb-5"></div>
+
+        <!-- 解析小幫手與下一步控制列 -->
+        <div id="feedback-panel" class="hidden rounded-3xl border-3 p-4 sm:p-5 animate-pop">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="text-3xl sm:text-4xl shrink-0">🌟</div>
+            <div class="flex-1 min-w-0">
+              <h4 id="feedback-heading" class="text-lg sm:text-xl font-black mb-1"></h4>
+              <div id="feedback-detail" class="text-sm sm:text-base font-bold leading-relaxed bg-white/95 p-3.5 sm:p-4 rounded-2xl border border-black/10 mt-2 whitespace-pre-line"></div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
+            <button id="btn-retry-soft" type="button" onclick="retryCurrentQuestion(event)"
+              class="hidden btn-3d bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border-2 border-[#F59E0B] border-b-[#B45309] px-5 py-2.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5">
+              <span>🔄</span>
+              <span>再試一次</span>
+            </button>
+
+            <button id="btn-next-step" type="button" onclick="goNextQuestion(event)"
+              class="btn-3d bg-[#10B981] hover:bg-[#059669] text-white border-2 border-[#059669] border-b-[#065F46] px-6 py-3 rounded-2xl font-black text-base sm:text-lg flex items-center gap-2">
+              <span id="btn-next-label">下一題</span>
+              <span>➡️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面 3：小星星英語學習成就證書 -->
+    <section id="screen-certificate" class="hidden animate-pop max-w-3xl mx-auto w-full">
+      <div class="bg-white rounded-[2.2rem] border-8 border-double border-[#F59E0B] p-5 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="text-center border-b-2 border-dashed border-[#FDE68A] pb-4 mb-5">
+          <div class="inline-flex items-center gap-2 bg-[#FEF3C7] text-[#92400E] px-4 py-1 rounded-full font-black text-xs sm:text-sm mb-2">
+            <span>🏆</span>
+            <span>Starlight Adaptive English Quest・學習扶助英語認證</span>
+            <span>🏆</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#1E3A8A] tracking-wide">
+            小星星英語學習成就證書
+          </h2>
+        </div>
+
+        <!-- 學生資料與 4 項關鍵數據 -->
+        <div class="bg-[#F8FAFC] border-2 border-[#E2E8F0] rounded-3xl p-4 sm:p-5 mb-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-gray-200">
+            <div class="text-lg sm:text-xl font-black text-[#1E3A8A]">
+              🧑‍🎓 挑戰者：<span id="cert-student-info">小星星勇者</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-[#64748B]">
+              完成日期：<span id="cert-date">2026/12/03</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="bg-[#FFFBEB] border-2 border-[#FBBF24] rounded-2xl p-3">
+              <div class="text-xs font-black text-[#92400E]">累積星星總數</div>
+              <div id="cert-stars" class="text-2xl font-black text-[#D97706] mt-0.5">⭐ 0</div>
+            </div>
+            <div class="bg-[#ECFDF5] border-2 border-[#34D399] rounded-2xl p-3">
+              <div class="text-xs font-black text-[#065F46]">最高連對紀錄</div>
+              <div id="cert-max-streak" class="text-2xl font-black text-[#059669] mt-0.5">🔥 0 題</div>
+            </div>
+            <div class="bg-[#EFF6FF] border-2 border-[#60A5FA] rounded-2xl p-3">
+              <div class="text-xs font-black text-[#1E40AF]">最高達成難度</div>
+              <div id="cert-max-level" class="text-lg sm:text-xl font-black text-[#2563EB] mt-1">🌱 Lv.1</div>
+            </div>
+            <div class="bg-[#FDF2F8] border-2 border-[#F472B6] rounded-2xl p-3">
+              <div class="text-xs font-black text-[#9D174D]">本場首次答對率</div>
+              <div id="cert-session-acc" class="text-2xl font-black text-[#DB2777] mt-0.5">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 適性難度成長階梯軌跡圖 (SVG Chart) -->
+        <div class="bg-[#F0F9FF] border-2 border-[#BAE6FD] rounded-3xl p-4 mb-5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-black text-sm sm:text-base text-[#1E3A8A]">📈 本場適性難度爬升軌跡圖 (Lv.1 ➔ Lv.2 ➔ Lv.3)</h3>
+            <span class="text-xs font-bold text-[#2563EB]">● 綠點：一次答對　● 橘點：修正後答對</span>
+          </div>
+          <div id="cert-trajectory-svg" class="w-full overflow-x-auto bg-white rounded-2xl p-2 border border-[#E0F2FE]"></div>
+        </div>
+
+        <!-- 聽力 vs 閱讀累積掌握度 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <div class="bg-white border-2 border-[#93C5FD] rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-black text-[#1E40AF]">🎧 聽力題庫累積掌握</div>
+              <div class="text-xs font-bold text-[#64748B]">Phonics / 單字 / 句型對話</div>
+            </div>
+            <div id="cert-listen-acc" class="text-lg sm:text-xl font-black text-[#2563EB]">0 / 30 (0%)</div>
+          </div>
+          <div class="bg-white border-2 border-[#FCD34D] rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-black text-[#92400E]">📖 選擇閱讀累積掌握</div>
+              <div class="text-xs font-bold text-[#64748B]">看圖辨字 / 短句 / 情境理解</div>
+            </div>
+            <div id="cert-read-acc" class="text-lg sm:text-xl font-black text-[#D97706]">0 / 30 (0%)</div>
+          </div>
+        </div>
+
+        <!-- 截圖提醒與按鈕 -->
+        <div class="bg-[#ECFDF5] border-2 border-[#6EE7B7] rounded-2xl p-3.5 mb-5 flex items-center gap-3">
+          <span class="text-2xl shrink-0">📸</span>
+          <div class="text-xs sm:text-sm font-black text-[#065F46]">
+            太棒了！你可以直接用平板「螢幕截圖」這張小星星英語學習成就證書，上傳給老師看你的進步軌跡喔！
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onclick="startSession('mistakes', event)"
+            class="btn-3d bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#9F1239] border-2 border-[#FB7185] border-b-[#BE123C] px-4 py-3 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5">
+            <span>❌</span>
+            <span>練習錯題（<span id="cert-mistake-count">0</span>）</span>
+          </button>
+
+          <button type="button" onclick="goHome(event)"
+            class="btn-3d bg-[#2563EB] hover:bg-[#1D4ED8] text-white border-2 border-[#1E3A8A] border-b-[#172554] px-6 py-3 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5">
+            <span>🏠</span>
+            <span>回到補給站主選單</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 友善 Toast 提示框（取代 alert） -->
+  <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1E3A8A] text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base flex items-center gap-2 animate-pop">
+    <span>🌟</span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ==================== JavaScript 適性引擎、Web Audio 音效與 60 題庫 ==================== -->
+  <script>
+    // ==================== 1. Web Audio API 合成器音效與按鍵多感官回饋 ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound(e) {
+      if (e) triggerButtonRipple(e);
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) {
+        unlockAudio();
+        playTone(659.25, 'sine', 0.08, 0, 0.14);
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0, vol = 0.15) {
+      if (!soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    // 清脆按鍵點擊音
+    function playTapPop() {
+      playTone(760, 'sine', 0.065, 0, 0.12);
+    }
+
+    // 連擊升調悅耳和弦（Combo 越高音調越明亮！）
+    function playComboChime(streakCount) {
+      const semitoneBoost = Math.min(streakCount - 1, 7);
+      const ratio = Math.pow(2, semitoneBoost / 12);
+      const base1 = 523.25 * ratio; // C5 起跳
+      const base2 = 659.25 * ratio; // E5
+      const base3 = 783.99 * ratio; // G5
+      playTone(base1, 'triangle', 0.14, 0, 0.2);
+      playTone(base2, 'triangle', 0.14, 0.08, 0.22);
+      playTone(base3, 'triangle', 0.28, 0.16, 0.25);
+    }
+
+    // 難度升級慶祝號角琶音 (Lv.1 -> Lv.2 -> Lv.3)
+    function playLevelUpFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((freq, idx) => {
+        playTone(freq, 'triangle', 0.22, idx * 0.09, 0.24);
+      });
+    }
+
+    // 溫柔木琴提示音（答錯時不刺耳、給予鼓勵）
+    function playSoftWoodblock() {
+      playTone(329.63, 'sine', 0.14, 0, 0.14);
+      playTone(293.66, 'sine', 0.2, 0.12, 0.14);
+    }
+
+    // 按鍵水波紋特效
+    function triggerButtonRipple(e) {
+      if (!e || !e.currentTarget) return;
+      const btn = e.currentTarget;
+      const rect = btn.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.className = 'tap-ripple';
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      const clientX = e.clientX || (rect.left + rect.width / 2);
+      const clientY = e.clientY || (rect.top + rect.height / 2);
+      ripple.style.left = `${clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${clientY - rect.top - size / 2}px`;
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    }
+
+    // 點擊座標噴發星星與彩花粒子 + 浮動加分與連擊徽章
+    function spawnCelebrationVFX(btnEl, streakCount, isBonus = false) {
+      const rect = btnEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      const emojis = ['⭐', '✨', '🎉', '💖', '🌟', '💫'];
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('span');
+        p.className = 'burst-particle';
+        p.textContent = emojis[i % emojis.length];
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() * 0.3);
+        const dist = 65 + Math.random() * 85;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist - 25;
+        const rot = (Math.random() - 0.5) * 360;
+        p.style.left = `${cx}px`;
+        p.style.top = `${cy}px`;
+        p.style.setProperty('--dx', `${dx}px`);
+        p.style.setProperty('--dy', `${dy}px`);
+        p.style.setProperty('--rot', `${rot}deg`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 900);
+      }
+
+      // 浮動加分與連擊徽章
+      const badge = document.createElement('div');
+      badge.className = 'floating-badge text-xl sm:text-2xl text-[#D97706]';
+      badge.style.left = `${cx}px`;
+      badge.style.top = `${rect.top}px`;
+      badge.innerHTML = streakCount >= 2
+        ? `+10 ★ <span class="text-[#E11D48]">COMBO x${streakCount}!</span>`
+        : `+10 ★`;
+      document.body.appendChild(badge);
+      setTimeout(() => badge.remove(), 1100);
+    }
+
+    const PRAISE_MESSAGES = [
+      { main: '🎉 太棒了！Awesome!', sub: '你聽得好仔細、反應超快！' },
+      { main: '🌟 超級巨星！Super Star!', sub: '這題難不倒你，繼續保持！' },
+      { main: '🚀 連勝好厲害！Keep Going!', sub: '英語實力正在一格一格往上衝喔！' },
+      { main: '💖 完美答對！Wonderful!', sub: '發音和單字都掌握得非常準確！' },
+      { main: '🏆 表現一級棒！Great Job!', sub: '小星星能量又充滿了一大格！' }
+    ];
+
+    // ==================== 2. Web Speech API 標準英語朗讀 ====================
+    function speakEn(text, rate = 0.92) {
+      if (!('speechSynthesis' in window)) {
+        showToast('此裝置不支援語音朗讀，可參考下方提示喔！');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      utter.pitch = 1.05;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural')))
+        || voices.find(v => v.lang.startsWith('en'));
+      if (preferred) utter.voice = preferred;
+
+      const waveBox = document.getElementById('soundwave-box');
+      utter.onstart = () => waveBox && waveBox.classList.add('speaking');
+      utter.onend = () => waveBox && waveBox.classList.remove('speaking');
+      utter.onerror = () => waveBox && waveBox.classList.remove('speaking');
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    // ==================== 3. 擴充 60 題庫（聽力 30 題 + 選擇閱讀 30 題，各分 Lv.1 / Lv.2 / Lv.3） ====================
+    const QUESTION_BANK = [
+      // ==================== 聽力題庫（30 題：10 Lv.1 + 10 Lv.2 + 10 Lv.3） ====================
+      // --- 聽力 Lv.1（基礎觀念：Phonics 子音群與基礎單字） ---
+      {
+        id: 'L1_01', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'sheer',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">___ eer</div>`,
+        prompt: '聽一聽發音，選出空格中正確的字母組合（拼出 sheer）：',
+        options: ['s', 'th', 'sh'],
+        answer: 'sh',
+        hint: 'sh 發 /ʃ/（噓～的音），合起來是 sheer！',
+        explanation: '正確答案：sh → sheer（/ʃ/ 音）。'
+      },
+      {
+        id: 'L1_02', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'block',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">___ ock</div>`,
+        prompt: '聽一聽發音，選出空格中正確的字母組合（拼出 block）：',
+        options: ['br', 'bl', 'l'],
+        answer: 'bl',
+        hint: 'bl 發 /bl/ 音，block 是積木、街區的意思。',
+        explanation: '正確答案：bl → block（積木／街區）。'
+      },
+      {
+        id: 'L1_03', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'skep',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">___ ep</div>`,
+        prompt: '聽一聽發音，選出空格中正確的字母組合（拼出 skep）：',
+        options: ['sh', 'sk', 'st'],
+        answer: 'sk',
+        hint: '仔細聽開頭的 /sk/ 聲音，對應字母組合是 sk！',
+        explanation: '正確答案：sk → skep（/sk/ 音）。'
+      },
+      {
+        id: 'L1_04', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'chair',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">___ air 🪑</div>`,
+        prompt: '聽一聽發音，選出「椅子」開頭的字母組合（chair）：',
+        options: ['ch', 'sh', 'th'],
+        answer: 'ch',
+        hint: 'ch 發 /tʃ/ 音，chair 就是「椅子」🪑！',
+        explanation: '正確答案：ch → chair（椅子）。'
+      },
+      {
+        id: 'L1_05', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'three',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">___ ree 3️⃣</div>`,
+        prompt: '聽一聽數字「3」的發音，選出開頭字母組合（three）：',
+        options: ['tr', 'th', 'fr'],
+        answer: 'th',
+        hint: '舌尖輕咬住發無聲 /θ/，three 代表數字 3！',
+        explanation: '正確答案：th → three（三）。'
+      },
+      {
+        id: 'L1_06', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'train',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">___ ain 🚂</div>`,
+        prompt: '聽一聽「火車」的發音，選出開頭字母組合（train）：',
+        options: ['dr', 'tr', 'pl'],
+        answer: 'tr',
+        hint: 'tr 發 /tr/ 音，train 是火車🚂！',
+        explanation: '正確答案：tr → train（火車）。'
+      },
+      {
+        id: 'L1_07', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'fish',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">fi ___ 🐟</div>`,
+        prompt: '聽一聽「魚」的發音，選出字尾字母組合（fish）：',
+        options: ['sh', 'ch', 'st'],
+        answer: 'sh',
+        hint: '字尾聽到噓～的 /ʃ/ 音，fish 是魚🐟！',
+        explanation: '正確答案：sh → fish（魚）。'
+      },
+      {
+        id: 'L1_08', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'blue',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">___ ue 🔵</div>`,
+        prompt: '聽一聽「藍色」的發音，選出開頭字母組合（blue）：',
+        options: ['bl', 'pl', 'fl'],
+        answer: 'bl',
+        hint: 'bl 發 /bl/ 音，blue 是藍色🔵！',
+        explanation: '正確答案：bl → blue（藍色）。'
+      },
+      {
+        id: 'L1_09', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'star',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">___ ar ⭐</div>`,
+        prompt: '聽一聽「星星」的發音，選出開頭字母組合（star）：',
+        options: ['sp', 'sk', 'st'],
+        answer: 'st',
+        hint: 'st 發 /st/ 音，star 是星星⭐！',
+        explanation: '正確答案：st → star（星星）。'
+      },
+      {
+        id: 'L1_10', category: 'listening', level: 1, topic: '自然發音 Phonics',
+        audioText: 'frog',
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black tracking-widest text-[#1E3A8A] bg-white px-5 py-2 rounded-2xl border-2 border-[#93C5FD]">___ og 🐸</div>`,
+        prompt: '聽一聽「青蛙」的發音，選出開頭字母組合（frog）：',
+        options: ['fr', 'dr', 'tr'],
+        answer: 'fr',
+        hint: 'fr 發 /fr/ 音，frog 是青蛙🐸！',
+        explanation: '正確答案：fr → frog（青蛙）。'
+      },
+
+      // --- 聽力 Lv.2（進階應用：日常食物、時間、天氣與感受單字詞組） ---
+      {
+        id: 'L2_01', category: 'listening', level: 2, topic: '聽辨單字・時間',
+        audioText: 'ten o’clock',
+        visualHtml: `<div class="text-4xl">🕙</div>`,
+        prompt: '聽一聽時間，選出正確的時鐘時間：',
+        options: ['10:00 (ten o\'clock)', '4:00 (four o\'clock)', '12:00 (twelve o\'clock)'],
+        answer: '10:00 (ten o\'clock)',
+        hint: 'ten 是數字 10，ten o\'clock 就是十點鐘🕙！',
+        explanation: '正確答案：10:00 (ten o\'clock) 十點鐘。'
+      },
+      {
+        id: 'L2_02', category: 'listening', level: 2, topic: '聽辨單字・時間',
+        audioText: 'four o’clock',
+        visualHtml: `<div class="text-4xl">🕓</div>`,
+        prompt: '聽一聽時間，選出正確的時鐘時間：',
+        options: ['4:00 (four o\'clock)', '5:00 (five o\'clock)', '9:00 (nine o\'clock)'],
+        answer: '4:00 (four o\'clock)',
+        hint: 'four 是數字 4，four o\'clock 就是四點鐘🕓！',
+        explanation: '正確答案：4:00 (four o\'clock) 四點鐘。'
+      },
+      {
+        id: 'L2_03', category: 'listening', level: 2, topic: '聽辨單字・天氣',
+        audioText: 'sunny',
+        visualHtml: `<div class="text-4xl">🌤️</div>`,
+        prompt: '聽一聽天氣單字，選出對應的圖卡：',
+        options: ['☀️ sunny（晴朗的）', '🌧️ rainy（下雨的）', '❄️ cold（寒冷的）'],
+        answer: '☀️ sunny（晴朗的）',
+        hint: 'sun 是太陽，sunny 就是出太陽、晴朗的天氣☀️！',
+        explanation: '正確答案：☀️ sunny（晴朗的）。'
+      },
+      {
+        id: 'L2_04', category: 'listening', level: 2, topic: '聽辨單字・天氣',
+        audioText: 'rainy',
+        visualHtml: `<div class="text-4xl">🌂</div>`,
+        prompt: '聽一聽天氣單字，選出對應的圖卡：',
+        options: ['🌧️ rainy（下雨的）', '☀️ sunny（晴朗的）', '💨 windy（刮風的）'],
+        answer: '🌧️ rainy（下雨的）',
+        hint: 'rain 是雨，rainy 就是下雨天🌧️！',
+        explanation: '正確答案：🌧️ rainy（下雨的）。'
+      },
+      {
+        id: 'L2_05', category: 'listening', level: 2, topic: '聽辨單字・感受',
+        audioText: 'hungry',
+        visualHtml: `<div class="text-4xl">🍽️</div>`,
+        prompt: '聽一聽感覺單字，選出正確的意思：',
+        options: ['🤤 hungry（肚子餓的）', '🥱 tired（疲累的）', '😊 happy（開心的）'],
+        answer: '🤤 hungry（肚子餓的）',
+        hint: 'hungry 念起來像「好餓」，意思是肚子餓的！',
+        explanation: '正確答案：🤤 hungry（肚子餓的）。'
+      },
+      {
+        id: 'L2_06', category: 'listening', level: 2, topic: '聽辨單字・感受',
+        audioText: 'tired',
+        visualHtml: `<div class="text-4xl">💤</div>`,
+        prompt: '聽一聽感覺單字，選出正確的意思：',
+        options: ['🥱 tired（疲累的）', '🤤 hungry（肚子餓的）', '😢 sad（難過的）'],
+        answer: '🥱 tired（疲累的）',
+        hint: 'tired 意思是「累了、疲倦的」🥱！',
+        explanation: '正確答案：🥱 tired（疲累的）。'
+      },
+      {
+        id: 'L2_07', category: 'listening', level: 2, topic: '聽辨單字・食物',
+        audioText: 'rice',
+        visualHtml: `<div class="text-4xl">🍴</div>`,
+        prompt: '聽一聽食物單字，選出對應的圖卡：',
+        options: ['🍚 rice（米飯）', '🥛 milk（牛奶）', '🍰 cake（蛋糕）'],
+        answer: '🍚 rice（米飯）',
+        hint: 'rice 意思是「米飯／白飯」🍚！',
+        explanation: '正確答案：🍚 rice（米飯）。'
+      },
+      {
+        id: 'L2_08', category: 'listening', level: 2, topic: '聽辨單字・飲品',
+        audioText: 'milk',
+        visualHtml: `<div class="text-4xl">🥤</div>`,
+        prompt: '聽一聽飲料單字，選出對應的圖卡：',
+        options: ['🥛 milk（牛奶）', '🧃 juice（果汁）', '🍵 tea（茶）'],
+        answer: '🥛 milk（牛奶）',
+        hint: 'milk 意思是「牛奶」🥛！',
+        explanation: '正確答案：🥛 milk（牛奶）。'
+      },
+      {
+        id: 'L2_09', category: 'listening', level: 2, topic: '聽辨詞組・數量食物',
+        audioText: 'five bananas',
+        visualHtml: `<div class="text-4xl">🍌</div>`,
+        prompt: '聽一聽詞組，選出正確的數量與水果：',
+        options: ['🍌 five bananas（五根香蕉）', '🍎 five apples（五顆蘋果）', '🥧 six pies（六個派）'],
+        answer: '🍌 five bananas（五根香蕉）',
+        hint: '聽到數字 five（5）和水果 bananas（香蕉）！',
+        explanation: '正確答案：🍌 five bananas（五根香蕉）。'
+      },
+      {
+        id: 'L2_10', category: 'listening', level: 2, topic: '聽辨詞組・數量食物',
+        audioText: 'six pies',
+        visualHtml: `<div class="text-4xl">🥧</div>`,
+        prompt: '聽一聽詞組，選出正確的數量與點心：',
+        options: ['🥧 six pies（六個派）', '🥚 six eggs（六顆蛋）', '🥧 ten pies（十個派）'],
+        answer: '🥧 six pies（六個派）',
+        hint: '聽到數字 six（6）和 pies（派）！',
+        explanation: '正確答案：🥧 six pies（六個派）。'
+      },
+
+      // --- 聽力 Lv.3（綜合挑戰：生活對話、教室指令與完整句聽解） ---
+      {
+        id: 'L3_01', category: 'listening', level: 3, topic: '生活對話聽解',
+        audioText: "How's the weather? It's warm and sunny.",
+        visualHtml: `<div class="text-4xl">🌤️🌻</div>`,
+        prompt: '聽一聽對話，選出正確的天氣情況：',
+        options: ['天氣溫暖又晴朗', '天氣寒冷又下雪', '天氣炎熱又刮風'],
+        answer: '天氣溫暖又晴朗',
+        hint: '聽到關鍵字 warm（溫暖的）和 sunny（晴朗的）！',
+        explanation: "原文：How's the weather? It's warm and sunny.（天氣如何？天氣溫暖又晴朗。）"
+      },
+      {
+        id: 'L3_02', category: 'listening', level: 3, topic: '點餐對話聽解',
+        audioText: 'What do you want? I want some rice and milk.',
+        visualHtml: `<div class="text-4xl">🍚🥛</div>`,
+        prompt: '聽一聽對話，請問說話者想要什麼食物和飲料？',
+        options: ['一些白飯和牛奶', '一個蛋糕和果汁', '五根香蕉和紅茶'],
+        answer: '一些白飯和牛奶',
+        hint: '注意聽 I want some rice（白飯）and milk（牛奶）！',
+        explanation: '原文：What do you want? I want some rice and milk.（你想要什麼？我想要一些白飯和牛奶。）'
+      },
+      {
+        id: 'L3_03', category: 'listening', level: 3, topic: '能力問答聽解',
+        audioText: 'Can you swim? No, I cannot. I can dance.',
+        visualHtml: `<div class="text-4xl">💃🎶</div>`,
+        prompt: '聽一聽對話，請問回答者「會做」哪一件事？',
+        options: ['她會跳舞 (dance)', '她會游泳 (swim)', '她會騎腳踏車 (ride a bike)'],
+        answer: '她會跳舞 (dance)',
+        hint: '她先說 No, I cannot（不會游泳），接著說 I can dance（我會跳舞）！',
+        explanation: '原文：Can you swim? No, I cannot. I can dance.（你會游泳嗎？不，我不會。我會跳舞。）'
+      },
+      {
+        id: 'L3_04', category: 'listening', level: 3, topic: '年齡家庭對話',
+        audioText: 'How old is your brother? He is nine years old.',
+        visualHtml: `<div class="text-4xl">👦🎂9️⃣</div>`,
+        prompt: '聽一聽對話，請問哥哥今年幾歲？',
+        options: ['9 歲 (nine years old)', '1 歲 (one year old)', '6 歲 (six years old)'],
+        answer: '9 歲 (nine years old)',
+        hint: '聽到 He is nine years old（他九歲）！',
+        explanation: '原文：How old is your brother? He is nine years old.（你哥哥幾歲？他九歲了。）'
+      },
+      {
+        id: 'L3_05', category: 'listening', level: 3, topic: '時間與作息聽解',
+        audioText: 'What time is it? It is twelve o’clock. Time for lunch!',
+        visualHtml: `<div class="text-4xl">🕛🍱</div>`,
+        prompt: '聽一聽對話，現在幾點了？要做什麼？',
+        options: ['十二點了，該吃午餐了', '四點了，該回家了', '十點了，該上床睡覺了'],
+        answer: '十二點了，該吃午餐了',
+        hint: '聽到 twelve o\'clock（十二點）和 Time for lunch（午餐時間）！',
+        explanation: "原文：What time is it? It is twelve o'clock. Time for lunch!（幾點了？十二點了，午餐時間到了！）"
+      },
+      {
+        id: 'L3_06', category: 'listening', level: 3, topic: '方位介系詞聽解',
+        audioText: 'Where is the cat? It is under the chair.',
+        visualHtml: `<div class="text-4xl">🐱🪑</div>`,
+        prompt: '聽一聽對話，請問小貓咪躲在哪裡？',
+        options: ['在椅子下面 (under the chair)', '在書桌上面 (on the desk)', '在書包裡面 (in the bag)'],
+        answer: '在椅子下面 (under the chair)',
+        hint: '關鍵方位詞是 under（在……下面）the chair（椅子）！',
+        explanation: '原文：Where is the cat? It is under the chair.（貓在哪裡？牠在椅子下面。）'
+      },
+      {
+        id: 'L3_07', category: 'listening', level: 3, topic: '教室指令聽解',
+        audioText: 'Please open your book and read page ten.',
+        visualHtml: `<div class="text-4xl">📖👀</div>`,
+        prompt: '聽一聽老師的教室指令，學生應該怎麼做？',
+        options: ['打開課本並念第 10 頁', '把書包收起來並起立', '在黑板上寫出自己的名字'],
+        answer: '打開課本並念第 10 頁',
+        hint: '聽到 open your book（打開書本）和 read（念／讀）！',
+        explanation: '原文：Please open your book and read page ten.（請打開你的書本並念第十頁。）'
+      },
+      {
+        id: 'L3_08', category: 'listening', level: 3, topic: '動物特徵句聽解',
+        audioText: 'I see a black fish. It is small and happy.',
+        visualHtml: `<div class="text-4xl">🐟😊</div>`,
+        prompt: '聽一聽句子，這條魚是什麼樣子？',
+        options: ['黑色的、小小的而且很開心', '白色的、大大的而且很生氣', '紅色的、瘦瘦的而且很累'],
+        answer: '黑色的、小小的而且很開心',
+        hint: '聽到 black fish（黑魚）、small（小的）和 happy（開心的）！',
+        explanation: '原文：I see a black fish. It is small and happy.（我看到一條黑色的魚。牠又小又開心。）'
+      },
+      {
+        id: 'L3_09', category: 'listening', level: 3, topic: '天氣與需求聽解',
+        audioText: 'It is hot today. I want some cold water.',
+        visualHtml: `<div class="text-4xl">🥵🧊💧</div>`,
+        prompt: '聽一聽句子，因為天氣很熱，他想要什麼？',
+        options: ['一些冰涼的水 (cold water)', '一杯熱紅茶 (hot tea)', '一塊大披薩 (a big pizza)'],
+        answer: '一些冰涼的水 (cold water)',
+        hint: '聽到 hot（熱的）和 cold water（冷水）！',
+        explanation: '原文：It is hot today. I want some cold water.（今天好熱。我想要一些冷水。）'
+      },
+      {
+        id: 'L3_10', category: 'listening', level: 3, topic: '動物能力對比聽解',
+        audioText: 'The bird can sing, and the dog can run fast.',
+        visualHtml: `<div class="text-4xl">🐦🎵🐕💨</div>`,
+        prompt: '聽一聽句子，小鳥和小狗分別會做什麼？',
+        options: ['小鳥會唱歌，小狗會跑得很快', '小鳥會游泳，小狗會跳舞', '小鳥會寫字，小狗會看書'],
+        answer: '小鳥會唱歌，小狗會跑得很快',
+        hint: 'bird can sing（鳥會唱歌），dog can run fast（狗會跑很快）！',
+        explanation: '原文：The bird can sing, and the dog can run fast.（小鳥會唱歌，小狗會跑得很快。）'
+      },
+
+      // ==================== 選擇閱讀題庫（30 題：10 Lv.1 + 10 Lv.2 + 10 Lv.3） ====================
+      // --- 閱讀 Lv.1（基礎觀念：看圖辨識單字與基礎詞組） ---
+      {
+        id: 'R1_01', category: 'reading', level: 1, topic: '看圖辨字・食物',
+        audioText: 'rice',
+        visualHtml: `<div class="text-5xl mb-1">🍚</div><div class="text-xs font-black text-[#B45309]">圖片：一碗白飯</div>`,
+        prompt: '看一看圖片，選出正確的英文單字：',
+        options: ['juice', 'cake', 'rice'],
+        answer: 'rice',
+        hint: '白飯的英文是 r-i-c-e！',
+        explanation: '正確答案：rice（米飯／飯）；juice 是果汁，cake 是蛋糕。'
+      },
+      {
+        id: 'R1_02', category: 'reading', level: 1, topic: '看圖辨字・形容詞',
+        audioText: 'short',
+        visualHtml: `<div class="text-5xl mb-1">📏⬇️</div><div class="text-xs font-black text-[#B45309]">圖片：矮的／短的</div>`,
+        prompt: '看一看圖片提示，選出表示「矮的／短的」英文單字：',
+        options: ['pencil', 'short', 'you'],
+        answer: 'short',
+        hint: 'short 和 tall（高的）相反喔！',
+        explanation: '正確答案：short（矮的／短的）；pencil 是鉛筆，you 是你。'
+      },
+      {
+        id: 'R1_03', category: 'reading', level: 1, topic: '看圖辨字・數字',
+        audioText: 'three',
+        visualHtml: `<div class="text-4xl font-black text-[#D97706] bg-[#FEF3C7] px-5 py-2 rounded-2xl border-2 border-[#F59E0B]">3</div>`,
+        prompt: '看到數字「3」，選出正確的英文單字：',
+        options: ['one', 'three', 'seven'],
+        answer: 'three',
+        hint: '3 的英文是 t-h-r-e-e！',
+        explanation: '正確答案：three（三）；one 是 1，seven 是 7。'
+      },
+      {
+        id: 'R1_04', category: 'reading', level: 1, topic: '看圖辨字・動詞',
+        audioText: 'like',
+        visualHtml: `<div class="text-5xl mb-1">👍💖</div><div class="text-xs font-black text-[#B45309]">圖片：喜歡</div>`,
+        prompt: '看一看圖片，選出表示「喜歡」的英文單字：',
+        options: ['write', 'milk', 'like'],
+        answer: 'like',
+        hint: 'l-i-k-e 是「喜歡」的意思！',
+        explanation: '正確答案：like（喜歡）；write 是寫，milk 是牛奶。'
+      },
+      {
+        id: 'R1_05', category: 'reading', level: 1, topic: '看圖辨字・形容詞',
+        audioText: 'tall',
+        visualHtml: `<div class="text-5xl mb-1">🦒⬆️</div><div class="text-xs font-black text-[#B45309]">圖片：高的</div>`,
+        prompt: '看一看長頸鹿高高的樣子，選出「高的」英文單字：',
+        options: ['tall', 'tea', 'five'],
+        answer: 'tall',
+        hint: 't-a-l-l 是「高的」意思！',
+        explanation: '正確答案：tall（高的）；tea 是茶，five 是 5。'
+      },
+      {
+        id: 'R1_06', category: 'reading', level: 1, topic: '看圖辨詞組',
+        audioText: 'six pies',
+        visualHtml: `<div class="text-4xl mb-1">🥧🥧🥧🥧🥧🥧</div><div class="text-xs font-black text-[#B45309]">圖片：6 個派</div>`,
+        prompt: '數一數圖片中有幾個派，選出正確的英文詞組：',
+        options: ['ten pies', 'six pies', 'six eggs'],
+        answer: 'six pies',
+        hint: '有 6 個（six）派（pies）！',
+        explanation: '正確答案：six pies（六個派）。'
+      },
+      {
+        id: 'R1_07', category: 'reading', level: 1, topic: '看圖辨詞組',
+        audioText: 'a thin dog',
+        visualHtml: `<div class="text-5xl mb-1">🐕</div><div class="text-xs font-black text-[#B45309]">圖片：一隻瘦瘦的狗</div>`,
+        prompt: '看一看圖片，選出正確的英文詞組：',
+        options: ['a big dog', 'a thin pig', 'a thin dog'],
+        answer: 'a thin dog',
+        hint: '圖上是瘦瘦的（thin）小狗（dog）！',
+        explanation: '正確答案：a thin dog（一隻瘦的狗）。'
+      },
+      {
+        id: 'R1_08', category: 'reading', level: 1, topic: '看圖辨字・文具',
+        audioText: 'pencil',
+        visualHtml: `<div class="text-5xl mb-1">✏️</div><div class="text-xs font-black text-[#B45309]">圖片：一枝鉛筆</div>`,
+        prompt: '看一看圖片，選出「鉛筆」的英文單字：',
+        options: ['pencil', 'ruler', 'eraser'],
+        answer: 'pencil',
+        hint: 'p-e-n-c-i-l 是鉛筆✏️！',
+        explanation: '正確答案：pencil（鉛筆）；ruler 是尺，eraser 是橡皮擦。'
+      },
+      {
+        id: 'R1_09', category: 'reading', level: 1, topic: '看圖辨字・動作',
+        audioText: 'write',
+        visualHtml: `<div class="text-5xl mb-1">✍️📝</div><div class="text-xs font-black text-[#B45309]">圖片：寫字</div>`,
+        prompt: '看一看圖片，選出表示「寫」的英文動詞：',
+        options: ['write', 'read', 'sing'],
+        answer: 'write',
+        hint: 'w-r-i-t-e 開頭 w 不發音，意思是「寫字」！',
+        explanation: '正確答案：write（寫）；read 是讀，sing 是唱歌。'
+      },
+      {
+        id: 'R1_10', category: 'reading', level: 1, topic: '看圖辨字・點心',
+        audioText: 'cake',
+        visualHtml: `<div class="text-5xl mb-1">🎂</div><div class="text-xs font-black text-[#B45309]">圖片：生日蛋糕</div>`,
+        prompt: '看一看圖片，選出「蛋糕」的英文單字：',
+        options: ['cake', 'fish', 'milk'],
+        answer: 'cake',
+        hint: 'c-a-k-e 是蛋糕🎂！',
+        explanation: '正確答案：cake（蛋糕）。'
+      },
+
+      // --- 閱讀 Lv.2（進階應用：短句理解、文法與對話配對） ---
+      {
+        id: 'R2_01', category: 'reading', level: 2, topic: '短句與年齡表達',
+        audioText: 'My brother is one year old.',
+        visualHtml: `<div class="text-4xl">👶1️⃣</div>`,
+        prompt: '選出意思為「我的弟弟一歲了。」的英文句子：',
+        options: [
+          'My brother is one year old.',
+          'My sister is five years old.',
+          'My brother can ride a bike.'
+        ],
+        answer: 'My brother is one year old.',
+        hint: '弟弟是 brother，1 歲時 year 不用加 s（one year old）！',
+        explanation: '正確答案：My brother is one year old.（我的弟弟一歲了。）'
+      },
+      {
+        id: 'R2_02', category: 'reading', level: 2, topic: '短句與複數名詞',
+        audioText: 'I want five bananas.',
+        visualHtml: `<div class="text-4xl">🍌🍌🍌🍌🍌</div>`,
+        prompt: '選出意思為「我想要五根香蕉。」的英文句子：',
+        options: [
+          'I want five bananas.',
+          'I like three apples.',
+          'I want one banana.'
+        ],
+        answer: 'I want five bananas.',
+        hint: '「想要」是 want，五根香蕉要加 s 變成 five bananas！',
+        explanation: '正確答案：I want five bananas.（我想要五根香蕉。）'
+      },
+      {
+        id: 'R2_03', category: 'reading', level: 2, topic: '能力動詞 can 句型',
+        audioText: 'The bird can dance. The dog can swim.',
+        visualHtml: `<div class="text-4xl">🐦💃　🐕🏊</div>`,
+        prompt: '選出意思為「小鳥會跳舞。小狗會游泳。」的英文句子：',
+        options: [
+          'The bird can dance. The dog can swim.',
+          'The bird can fly. The cat can jump.',
+          'The bird can swim. The dog can dance.'
+        ],
+        answer: 'The bird can dance. The dog can swim.',
+        hint: 'bird can dance（鳥會跳舞），dog can swim（狗會游泳）！',
+        explanation: '正確答案：The bird can dance. The dog can swim.'
+      },
+      {
+        id: 'R2_04', category: 'reading', level: 2, topic: '天氣問答對話',
+        audioText: "How's the weather? It's warm. It's not hot.",
+        visualHtml: `<div class="text-4xl">🌤️😊</div>`,
+        prompt: '選出意思為「A：天氣如何？B：天氣溫暖。不會熱。」的對話：',
+        options: [
+          "A: How's the weather? B: It's warm. It's not hot.",
+          "A: How's the weather? B: It's cold. It's not cool.",
+          "A: What time is it? B: It's warm."
+        ],
+        answer: "A: How's the weather? B: It's warm. It's not hot.",
+        hint: 'warm 是溫暖的，It\'s not hot 是「不會熱」！',
+        explanation: "正確答案：A: How's the weather? B: It's warm. It's not hot."
+      },
+      {
+        id: 'R2_05', category: 'reading', level: 2, topic: '顏色與心情短句',
+        audioText: "I see a black fish. It's happy.",
+        visualHtml: `<div class="text-4xl">🐟😊</div>`,
+        prompt: '選出意思為「我看到一條黑色的魚。牠很開心。」的句子：',
+        options: [
+          "I see a black fish. It's happy.",
+          "I see a white fish. It's sad.",
+          "I want a big fish. It's hungry."
+        ],
+        answer: "I see a black fish. It's happy.",
+        hint: 'black fish 是黑魚，happy 是開心的！',
+        explanation: "正確答案：I see a black fish. It's happy."
+      },
+      {
+        id: 'R2_06', category: 'reading', level: 2, topic: '文法填空・can 原形動詞',
+        audioText: 'My sister can sing very well.',
+        visualHtml: `<div class="text-4xl">👧🎤🎵</div>`,
+        prompt: '選出正確的句子：「我的妹妹很會唱歌。」',
+        options: [
+          'My sister can sing very well.',
+          'My sister can sings very well.',
+          'My sister can singing very well.'
+        ],
+        answer: 'My sister can sing very well.',
+        hint: '助動詞 can 後面要接「原形動詞」，不能加 s 或 ing 喔！',
+        explanation: '正確答案：My sister can sing very well.（can 後面接原形動詞 sing）。'
+      },
+      {
+        id: 'R2_07', category: 'reading', level: 2, topic: '對話配對・點餐回應',
+        audioText: 'What do you want? I want a hamburger and some juice.',
+        visualHtml: `<div class="text-4xl">🍔🧃</div>`,
+        prompt: 'A: What do you want?\nB: ____________________',
+        options: [
+          'I want a hamburger and some juice.',
+          'It is sunny and hot today.',
+          'I am ten years old.'
+        ],
+        answer: 'I want a hamburger and some juice.',
+        hint: '對方問「What do you want?（你想要什麼？）」，要用「I want...」回答！',
+        explanation: '正確答案：I want a hamburger and some juice.（我想要一個漢堡和一些果汁。）'
+      },
+      {
+        id: 'R2_08', category: 'reading', level: 2, topic: '人稱代名詞配對',
+        audioText: 'She is my teacher. She is tall and nice.',
+        visualHtml: `<div class="text-4xl">👩‍🏫✨</div>`,
+        prompt: '「王老師是女生，她又高又親切。」請選出正確的英文句子：',
+        options: [
+          'She is my teacher. She is tall and nice.',
+          'He is my teacher. He is tall and nice.',
+          'It is my teacher. It is tall and nice.'
+        ],
+        answer: 'She is my teacher. She is tall and nice.',
+        hint: '女生的「她」要用主詞 She 喔！',
+        explanation: '正確答案：She is my teacher. She is tall and nice.'
+      },
+      {
+        id: 'R2_09', category: 'reading', level: 2, topic: '否定句文法',
+        audioText: 'The pig is not thin. It is big.',
+        visualHtml: `<div class="text-4xl">🐷🍎</div>`,
+        prompt: '選出意思為「這隻豬不瘦。牠很大隻。」的英文句子：',
+        options: [
+          'The pig is not thin. It is big.',
+          'The dog is thin. It is not big.',
+          'The pig is small and thin.'
+        ],
+        answer: 'The pig is not thin. It is big.',
+        hint: '「不瘦」是 is not thin，「牠很大隻」是 It is big！',
+        explanation: '正確答案：The pig is not thin. It is big.'
+      },
+      {
+        id: 'R2_10', category: 'reading', level: 2, topic: '問候與回應',
+        audioText: 'How are you today? I am great, thank you.',
+        visualHtml: `<div class="text-4xl">😄👋</div>`,
+        prompt: 'A: How are you today?\nB: ____________________',
+        options: [
+          'I am great, thank you.',
+          'It is three o\'clock.',
+          'I see seven birds.'
+        ],
+        answer: 'I am great, thank you.',
+        hint: '對方關心你「今天好嗎？」，回答「我很好，謝謝你！」',
+        explanation: '正確答案：I am great, thank you.（我很好，謝謝你。）'
+      },
+
+      // --- 閱讀 Lv.3（綜合挑戰：看圖多句閱讀理解） ---
+      {
+        id: 'R3_01', category: 'reading', level: 3, topic: '看圖多句閱讀理解',
+        audioText: "It's cold. The boy and the girl are wearing jackets.",
+        visualHtml: `<div class="text-5xl mb-1">❄️🥶🧥</div><div class="text-xs font-black text-[#B45309]">圖片：雪花飄落，兩個人穿著厚外套發抖</div>`,
+        prompt: '看一看圖片中的天氣與人物表現，選出最適合的描述：',
+        options: [
+          "It's cold. They are wearing jackets.",
+          "It's sunny and hot. They want ice cream.",
+          "The girl is tall and she can swim."
+        ],
+        answer: "It's cold. They are wearing jackets.",
+        hint: '雪花❄️與發抖表示天氣冷（It\'s cold）！',
+        explanation: "正確答案：It's cold. They are wearing jackets.（天氣冷。他們穿著外套。）"
+      },
+      {
+        id: 'R3_02', category: 'reading', level: 3, topic: '看圖多句閱讀理解',
+        audioText: "It's twelve o'clock. I'm tired and hungry.",
+        visualHtml: `<div class="text-5xl mb-1">🕛🥱🍕</div><div class="text-xs font-black text-[#B45309]">圖片：時鐘 12 點，男孩流汗覺得又累又想吃披薩</div>`,
+        prompt: '看一看圖片中的時鐘、表情與想法泡泡，選出最適合的句子：',
+        options: [
+          "It's twelve o'clock. I'm tired.",
+          "I'm happy. I want five bananas.",
+          "It's four o'clock. I can dance."
+        ],
+        answer: "It's twelve o'clock. I'm tired.",
+        hint: '時鐘指向 12 點（twelve o\'clock），男孩看起來很疲累（tired）！',
+        explanation: "正確答案：It's twelve o'clock. I'm tired.（現在十二點鐘。我累了。）"
+      },
+      {
+        id: 'R3_03', category: 'reading', level: 3, topic: '看圖多句閱讀理解',
+        audioText: "The girl is my sister. She can read. She's nine years old.",
+        visualHtml: `<div class="text-5xl mb-1">👧📖🎂9️⃣</div><div class="text-xs font-black text-[#B45309]">圖片：女孩正在看書，旁邊生日蛋糕插著數字 9 蠟燭</div>`,
+        prompt: '仔細觀察圖片中的三個線索（女孩、看書、蠟燭 9），選出完全符合的句子：',
+        options: [
+          "The girl is my sister. She can read. She's nine years old.",
+          "I see a boy. He's thin. He can't sing.",
+          "The girl is nine years old. She can't read. She's sad."
+        ],
+        answer: "The girl is my sister. She can read. She's nine years old.",
+        hint: '女孩會看書（She can read），而且蠟燭是 9 歲（She\'s nine years old）！',
+        explanation: "正確答案：The girl is my sister. She can read. She's nine years old."
+      },
+      {
+        id: 'R3_04', category: 'reading', level: 3, topic: '看圖多句閱讀理解',
+        audioText: "It's sunny and hot. The boy wants cold water.",
+        visualHtml: `<div class="text-5xl mb-1">☀️🥵💧</div><div class="text-xs font-black text-[#B45309]">圖片：大太陽下滿頭大汗，想喝冰涼的水</div>`,
+        prompt: '看一看圖片情境，選出最適合的三句描述：',
+        options: [
+          "Look at the sun. It's hot today. The boy wants cold water.",
+          "It's rainy and cold. The boy is sleeping in bed.",
+          "It's windy. The boy is eating six hot pies."
+        ],
+        answer: "Look at the sun. It's hot today. The boy wants cold water.",
+        hint: '大太陽（sun）、很熱（hot）、想喝冷水（cold water）！',
+        explanation: "正確答案：Look at the sun. It's hot today. The boy wants cold water."
+      },
+      {
+        id: 'R3_05', category: 'reading', level: 3, topic: '看圖多句閱讀理解',
+        audioText: "I see a thin boy. He can't sing, so he is sad.",
+        visualHtml: `<div class="text-5xl mb-1">👦🎤❌😢</div><div class="text-xs font-black text-[#B45309]">圖片：瘦瘦的男孩不會唱歌，表情很難過</div>`,
+        prompt: '看一看圖片中男孩的表情與動作，選出正確的描述：',
+        options: [
+          "I see a thin boy. He can't sing. He's sad.",
+          "I see a big boy. He can sing and dance. He's happy.",
+          "The girl is short. She can write and read."
+        ],
+        answer: "I see a thin boy. He can't sing. He's sad.",
+        hint: '男孩不會唱歌（He can\'t sing），所以很難過（He\'s sad）！',
+        explanation: "正確答案：I see a thin boy. He can't sing. He's sad."
+      },
+      {
+        id: 'R3_06', category: 'reading', level: 3, topic: '看圖多句閱讀理解',
+        audioText: "It's ten o'clock. The cat is on the desk. It is sleeping.",
+        visualHtml: `<div class="text-5xl mb-1">🕙🐱💤</div><div class="text-xs font-black text-[#B45309]">圖片：時鐘 10 點，一隻小貓咪在書桌上睡覺</div>`,
+        prompt: '看一看圖片中的時間與小貓咪，選出正確的描述：',
+        options: [
+          "It's ten o'clock. The cat is on the desk. It's tired.",
+          "It's four o'clock. The dog is swimming in the water.",
+          "It's twelve o'clock. Three cats are eating fish."
+        ],
+        answer: "It's ten o'clock. The cat is on the desk. It's tired.",
+        hint: '時鐘 10 點（ten o\'clock），主角是一隻累了想睡的貓（cat / tired）！',
+        explanation: "正確答案：It's ten o'clock. The cat is on the desk. It's tired."
+      },
+      {
+        id: 'R3_07', category: 'reading', level: 3, topic: '短文閱讀理解',
+        audioText: 'Tom is ten years old. He likes apples and milk. He can ride a bike, but he cannot swim.',
+        visualHtml: `<div class="bg-white border-2 border-[#CBD5E1] rounded-2xl p-3 text-left text-base sm:text-lg font-extrabold text-[#1E293B]">Tom is ten years old. He likes apples and milk. He can ride a bike, but he can't swim.</div>`,
+        prompt: '閱讀上方短文，下列哪一個關於 Tom 的敘述是<strong>正確</strong>的？',
+        options: [
+          'Tom 會騎腳踏車，但不會游泳。',
+          'Tom 今年九歲，喜歡喝紅茶。',
+          'Tom 很會游泳，但不會騎腳踏車。'
+        ],
+        answer: 'Tom 會騎腳踏車，但不會游泳。',
+        hint: '關鍵句：「He can ride a bike, but he can\'t swim.（他會騎腳踏車，但他不會游泳。）」',
+        explanation: '短文寫道 He can ride a bike, but he can\'t swim.，所以 Tom 會騎腳踏車但不會游泳。'
+      },
+      {
+        id: 'R3_08', category: 'reading', level: 3, topic: '短文閱讀理解',
+        audioText: 'Amy is hungry. She wants two pies and some tea. The pies are sixty dollars.',
+        visualHtml: `<div class="bg-white border-2 border-[#CBD5E1] rounded-2xl p-3 text-left text-base sm:text-lg font-extrabold text-[#1E293B]">Amy is hungry. She wants two pies and some tea.</div>`,
+        prompt: '閱讀上方短文，請問 Amy 現在感覺如何？她想要什麼？',
+        options: [
+          '她肚子餓了，想要兩個派和一些茶。',
+          '她口渴了，想要五根香蕉和牛奶。',
+          '她累了，想要回家睡覺。'
+        ],
+        answer: '她肚子餓了，想要兩個派和一些茶。',
+        hint: 'hungry（肚子餓）、two pies（兩個派）、some tea（一些茶）！',
+        explanation: '短文提到 Amy is hungry. She wants two pies and some tea.。'
+      },
+      {
+        id: 'R3_09', category: 'reading', level: 3, topic: '看圖多句閱讀理解',
+        audioText: "Look at the zoo. The elephant is big. The monkey is thin and happy.",
+        visualHtml: `<div class="text-5xl mb-1">🐘🐒🍌</div><div class="text-xs font-black text-[#B45309]">圖片：大象很大隻，瘦瘦的小猴子開心地拿著香蕉</div>`,
+        prompt: '看一看圖片中的兩種動物，選出完全符合的句子：',
+        options: [
+          "The elephant is big. The monkey is thin and happy.",
+          "The elephant is small. The monkey is sad and tired.",
+          "I see two black fish and three white birds."
+        ],
+        answer: "The elephant is big. The monkey is thin and happy.",
+        hint: '大象很大（elephant is big），猴子瘦瘦又開心（monkey is thin and happy）！',
+        explanation: "正確答案：The elephant is big. The monkey is thin and happy."
+      },
+      {
+        id: 'R3_10', category: 'reading', level: 3, topic: '短文閱讀理解',
+        audioText: "Today is Sunday. It's sunny and warm. My brother and I are in the park. We are happy.",
+        visualHtml: `<div class="bg-white border-2 border-[#CBD5E1] rounded-2xl p-3 text-left text-base sm:text-lg font-extrabold text-[#1E293B]">Today is Sunday. It's sunny and warm. My brother and I are in the park. We are happy!</div>`,
+        prompt: '閱讀上方短文，今天天氣如何？他們在哪裡？',
+        options: [
+          '今天晴朗又溫暖，他們在公園裡很開心。',
+          '今天下雨又寒冷，他們在圖書館看書。',
+          '今天刮風又炎熱，他們在學校寫功課。'
+        ],
+        answer: '今天晴朗又溫暖，他們在公園裡很開心。',
+        hint: 'sunny and warm（晴朗又溫暖）、in the park（在公園裡）、happy（開心的）！',
+        explanation: "原文：It's sunny and warm. My brother and I are in the park. We are happy!"
+      }
+    ];
+
+    // ==================== 4. 狀態管理與 localStorage 持久化 ====================
+    const STORAGE_KEY = 'starlight_adaptive_en_60q_v1';
+
+    let state = {
+      seat: '',
+      name: '',
+      stars: 0,
+      masteredIds: [], // 累積答對過的題目 ID
+      mistakeIds: []   // 答錯且尚未克服的題目 ID
+    };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (state.seat) document.getElementById('input-seat').value = state.seat;
+          if (state.name) document.getElementById('input-name').value = state.name;
+        }
+      } catch (e) {
+        console.warn('讀取進度失敗:', e);
+      }
+      refreshHomeStats();
+      refreshHud(0);
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('儲存進度失敗:', e);
+      }
+    }
+
+    function saveProfile() {
+      state.seat = document.getElementById('input-seat').value.trim();
+      state.name = document.getElementById('input-name').value.trim();
+      persistState();
+    }
+
+    // 適性闖關單場工作階段狀態
+    const session = {
+      mode: 'listening',         // 'listening' | 'reading' | 'mixed' | 'mistakes'
+      targetTotal: 12,
+      answeredCount: 0,
+      currentLevel: 1,           // 1 | 2 | 3 (起點永遠為 Lv.1)
+      levelConsecutiveCorrect: 0,// 在當前難度連對次數（達 2 題即升級）
+      overallStreak: 0,          // 本場連續答對總次數
+      maxStreak: 0,              // 本場最高連對紀錄
+      maxLevelReached: 1,        // 本場最高達成等級
+      firstTryCorrectCount: 0,   // 本場一次答對題數
+      usedQuestionIds: [],       // 本場已出過的題目避免重複
+      mistakeQueue: [],          // 錯題模式專用佇列
+      currentQuestion: null,
+      shuffledOptions: [],
+      audioPlays: 0,
+      questionFinished: false,
+      firstTryOnCurrent: true,
+      trajectory: []             // 記錄每題 { step, level, firstTry } 畫階梯成長圖
+    };
+
+    // ==================== 5. 畫面切換與統計顯示 ====================
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function switchScreen(screenId) {
+      ['screen-home', 'screen-quiz', 'screen-certificate'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+
+      const homeNavBtn = document.getElementById('btn-home-nav');
+      const adaptiveHud = document.getElementById('hud-adaptive-panel');
+
+      if (screenId === 'screen-home') {
+        homeNavBtn.classList.add('hidden');
+        homeNavBtn.classList.remove('flex');
+        adaptiveHud.classList.add('hidden');
+        refreshHomeStats();
+      } else {
+        homeNavBtn.classList.remove('hidden');
+        homeNavBtn.classList.add('flex');
+        if (screenId === 'screen-quiz') {
+          adaptiveHud.classList.remove('hidden');
+        } else {
+          adaptiveHud.classList.add('hidden');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome(e) {
+      if (e) triggerButtonRipple(e);
+      playTapPop();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      refreshHud(0);
+      switchScreen('screen-home');
+    }
+
+    function refreshHud(streakVal = session.overallStreak) {
+      document.getElementById('hud-stars').textContent = state.stars;
+      document.getElementById('hud-streak').textContent = streakVal;
+
+      // 更新連擊能量點點（顯示朝下一級邁進的 0/2, 1/2, 2/2 進度）
+      const pip1 = document.getElementById('streak-pip-1');
+      const pip2 = document.getElementById('streak-pip-2');
+      const lvStreak = session.levelConsecutiveCorrect;
+      if (pip1 && pip2) {
+        pip1.className = `w-3 h-3 rounded-full border border-[#10B981] transition-all ${lvStreak >= 1 ? 'bg-[#10B981] scale-125' : 'bg-gray-200'}`;
+        pip2.className = `w-3 h-3 rounded-full border border-[#10B981] transition-all ${lvStreak >= 2 ? 'bg-[#F59E0B] scale-125' : 'bg-gray-200'}`;
+      }
+    }
+
+    function refreshHomeStats() {
+      const listenAll = QUESTION_BANK.filter(q => q.category === 'listening');
+      const readAll = QUESTION_BANK.filter(q => q.category === 'reading');
+      const listenMastered = listenAll.filter(q => state.masteredIds.includes(q.id)).length;
+      const readMastered = readAll.filter(q => state.masteredIds.includes(q.id)).length;
+
+      document.getElementById('stat-listen-mastered').textContent = listenMastered;
+      document.getElementById('stat-read-mastered').textContent = readMastered;
+      document.getElementById('stat-total-mastered').textContent = listenMastered + readMastered;
+      document.getElementById('stat-mistake-count').textContent = state.mistakeIds.length;
+      document.getElementById('home-mistake-pill').textContent = `待克服 ${state.mistakeIds.length} 題`;
+    }
+
+    function updateLevelLadderUI() {
+      const lv = session.currentLevel;
+      const styles = {
+        1: {
+          active: 'bg-[#10B981] text-white border-[#059669] scale-105 shadow-xs',
+          inactive: 'bg-white text-gray-400 border-gray-200'
+        },
+        2: {
+          active: 'bg-[#2563EB] text-white border-[#1D4ED8] scale-105 shadow-xs',
+          inactive: 'bg-white text-gray-400 border-gray-200'
+        },
+        3: {
+          active: 'bg-[#D97706] text-white border-[#B45309] scale-105 shadow-xs',
+          inactive: 'bg-white text-gray-400 border-gray-200'
+        }
+      };
+
+      [1, 2, 3].forEach(num => {
+        const el = document.getElementById(`ladder-lv${num}`);
+        el.className = `px-2.5 py-0.5 rounded-full border-2 transition-all ${lv === num ? styles[num].active : styles[num].inactive}`;
+      });
+    }
+
+    // ==================== 6. 智慧適性出題引擎 (Lv.1 -> Lv.2 -> Lv.3 動態升降) ====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startSession(mode, e) {
+      if (e) triggerButtonRipple(e);
+      unlockAudio();
+      playTapPop();
+      saveProfile();
+
+      if (mode === 'mistakes') {
+        const mistakeItems = QUESTION_BANK.filter(q => state.mistakeIds.includes(q.id));
+        if (mistakeItems.length === 0) {
+          playComboChime(2);
+          showToast('🎉 太棒了！目前錯題庫是空的，所有錯題都已克服囉！');
+          return;
+        }
+        session.mistakeQueue = shuffleArray(mistakeItems);
+        session.targetTotal = session.mistakeQueue.length;
+        document.getElementById('hud-mode-name').textContent = '❌ 錯題再練習';
+      } else {
+        session.mistakeQueue = [];
+        session.targetTotal = mode === 'mixed' ? 15 : 12;
+        const modeNames = {
+          listening: '🎧 聽力適性闖關',
+          reading: '📖 選擇閱讀適性闖關',
+          mixed: '🌟 聽讀綜合適性闖關'
+        };
+        document.getElementById('hud-mode-name').textContent = modeNames[mode];
+      }
+
+      session.mode = mode;
+      session.answeredCount = 0;
+      session.currentLevel = 1; // 每次皆從 Lv.1 基礎觀念起跑
+      session.levelConsecutiveCorrect = 0;
+      session.overallStreak = 0;
+      session.maxStreak = 0;
+      session.maxLevelReached = 1;
+      session.firstTryCorrectCount = 0;
+      session.usedQuestionIds = [];
+      session.trajectory = [];
+
+      document.getElementById('praise-banner').classList.add('hidden');
+      refreshHud(0);
+      switchScreen('screen-quiz');
+      loadNextAdaptiveQuestion();
+    }
+
+    function pickNextQuestion() {
+      if (session.mode === 'mistakes') {
+        return session.mistakeQueue[session.answeredCount];
+      }
+
+      // 決定本題類別（聽力 / 閱讀 / 綜合輪流）
+      let targetCat = session.mode;
+      if (session.mode === 'mixed') {
+        targetCat = session.answeredCount % 2 === 0 ? 'listening' : 'reading';
+      }
+
+      // 優先挑選符合「目標類別 + 當前適性難度 + 本場尚未出過」的題目
+      let candidates = QUESTION_BANK.filter(
+        q => q.category === targetCat && q.level === session.currentLevel && !session.usedQuestionIds.includes(q.id)
+      );
+
+      // 若該等級題目已用完，放寬為同類別未出過題目
+      if (candidates.length === 0) {
+        candidates = QUESTION_BANK.filter(
+          q => q.category === targetCat && !session.usedQuestionIds.includes(q.id)
+        );
+      }
+
+      // 保底：從同類別隨機抽一題
+      if (candidates.length === 0) {
+        candidates = QUESTION_BANK.filter(q => q.category === targetCat);
+      }
+
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      session.usedQuestionIds.push(chosen.id);
+      return chosen;
+    }
+
+    function loadNextAdaptiveQuestion() {
+      const q = pickNextQuestion();
+      session.currentQuestion = q;
+      session.audioPlays = 0;
+      session.questionFinished = false;
+      session.firstTryOnCurrent = true;
+      session.shuffledOptions = shuffleArray(q.options);
+
+      if (session.mode === 'mistakes') {
+        session.currentLevel = q.level;
+      }
+
+      const stepNum = session.answeredCount + 1;
+      document.getElementById('hud-q-counter').textContent = `第 ${stepNum} / ${session.targetTotal} 題`;
+      document.getElementById('hud-progress-fill').style.width = `${Math.round((stepNum / session.targetTotal) * 100)}%`;
+      updateLevelLadderUI();
+
+      // 難度與單元標籤
+      const levelNames = {
+        1: '🌱 Lv.1 基礎觀念',
+        2: '🌿 Lv.2 進階應用',
+        3: '🌳 Lv.3 綜合挑戰'
+      };
+      const levelStyles = {
+        1: 'bg-[#ECFDF5] text-[#065F46] border-[#34D399]',
+        2: 'bg-[#EFF6FF] text-[#1E40AF] border-[#60A5FA]',
+        3: 'bg-[#FFFBEB] text-[#92400E] border-[#FBBF24]'
+      };
+      const lvBadge = document.getElementById('q-level-badge');
+      lvBadge.textContent = levelNames[q.level];
+      lvBadge.className = `${levelStyles[q.level]} border-2 px-3.5 py-1 rounded-full font-black text-xs sm:text-sm`;
+
+      const catIcon = q.category === 'listening' ? '🎧 聽力' : '📖 閱讀';
+      document.getElementById('q-topic-badge').textContent = `${catIcon}・${q.topic}`;
+
+      // 重設提示與解析區
+      document.getElementById('hint-panel').classList.add('hidden');
+      document.getElementById('hint-content').textContent = q.hint;
+      document.getElementById('feedback-panel').classList.add('hidden');
+      document.getElementById('audio-play-count').textContent = '0';
+
+      document.getElementById('audio-guide-title').textContent =
+        q.category === 'listening'
+          ? '🎧 聽力題：請點擊「正常播放」或「慢速播放」仔細聽喔！'
+          : '🔊 輔助朗讀：閱讀題也可以點擊喇叭聽英文發音！';
+
+      // 題目視覺與文字
+      document.getElementById('q-visual-box').innerHTML = q.visualHtml || '';
+      document.getElementById('q-prompt-text').textContent = q.prompt;
+
+      // 渲染 3 個大顆 3D 實體選項按鈕
+      const optionsBox = document.getElementById('q-options-list');
+      const labels = ['(1)', '(2)', '(3)'];
+      optionsBox.innerHTML = session.shuffledOptions.map((optText, idx) => `
+        <button type="button" onclick="handleOptionClick(${idx}, event)"
+          class="opt-btn btn-3d w-full text-left p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] hover:bg-[#EFF6FF] border-3 border-[#CBD5E1] border-b-[#94A3B8] font-black text-base sm:text-xl text-[#1E293B] flex items-center gap-3.5">
+          <span class="opt-pill w-11 h-11 rounded-xl bg-[#E2E8F0] text-[#334155] flex items-center justify-center text-base sm:text-lg font-black shrink-0">
+            ${labels[idx]}
+          </span>
+          <span class="leading-snug">${optText}</span>
+        </button>
+      `).join('');
+
+      // 聽力題進入自動播放 1 遍
+      if (q.category === 'listening') {
+        setTimeout(() => playTtsAudio(0.92), 320);
+      }
+    }
+
+    function playTtsAudio(rate, e) {
+      if (e) triggerButtonRipple(e);
+      if (!session.currentQuestion) return;
+      session.audioPlays += 1;
+      document.getElementById('audio-play-count').textContent = session.audioPlays;
+      speakEn(session.currentQuestion.audioText, rate);
+    }
+
+    function toggleHint(e) {
+      if (e) triggerButtonRipple(e);
+      playTapPop();
+      document.getElementById('hint-panel').classList.toggle('hidden');
+    }
+
+    // ==================== 7. 按鍵多感官回饋 + 適性升降級判定 ====================
+    function handleOptionClick(optIdx, e) {
+      if (e) triggerButtonRipple(e);
+      if (session.questionFinished) return;
+
+      const q = session.currentQuestion;
+      const chosenText = session.shuffledOptions[optIdx];
+      const isCorrect = chosenText === q.answer;
+
+      const allBtns = document.querySelectorAll('.opt-btn');
+      const clickedBtn = allBtns[optIdx];
+      const feedbackPanel = document.getElementById('feedback-panel');
+      const retryBtn = document.getElementById('btn-retry-soft');
+      const nextBtn = document.getElementById('btn-next-step');
+      const nextLabel = document.getElementById('btn-next-label');
+      const praiseBanner = document.getElementById('praise-banner');
+
+      const isLastQuestion = (session.answeredCount + 1) >= session.targetTotal;
+
+      if (isCorrect) {
+        session.questionFinished = true;
+        session.answeredCount += 1;
+
+        // 1. 星星與連擊獎勵
+        state.stars += 10;
+        session.overallStreak += 1;
+        if (session.overallStreak > session.maxStreak) {
+          session.maxStreak = session.overallStreak;
+        }
+        if (session.firstTryOnCurrent) {
+          session.firstTryCorrectCount += 1;
+        }
+
+        // 記錄適性難度軌跡
+        session.trajectory.push({
+          step: session.answeredCount,
+          level: q.level,
+          firstTry: session.firstTryOnCurrent
+        });
+
+        // 記錄已掌握題目 & 檢查是否從錯題庫克服移除
+        if (!state.masteredIds.includes(q.id)) {
+          state.masteredIds.push(q.id);
+        }
+        let overcameMistake = false;
+        if (state.mistakeIds.includes(q.id)) {
+          state.mistakeIds = state.mistakeIds.filter(id => id !== q.id);
+          overcameMistake = true;
+        }
+
+        // 2. 適性升級判定：在當前難度連對 2 題即往高難度跳級！
+        let leveledUp = false;
+        let levelChangeNotice = '';
+        if (session.mode !== 'mistakes') {
+          if (session.firstTryOnCurrent) {
+            session.levelConsecutiveCorrect += 1;
+          }
+          if (session.levelConsecutiveCorrect >= 2 && session.currentLevel < 3) {
+            session.currentLevel += 1;
+            session.levelConsecutiveCorrect = 0;
+            leveledUp = true;
+            if (session.currentLevel > session.maxLevelReached) {
+              session.maxLevelReached = session.currentLevel;
+            }
+            const nextLvName = session.currentLevel === 2 ? '🌿 Lv.2 進階應用' : '🌳 Lv.3 綜合挑戰';
+            levelChangeNotice = `🚀 連續答對 2 題！難度自動升級至【${nextLvName}】！`;
+          } else if (session.currentLevel === 3 && session.levelConsecutiveCorrect >= 2) {
+            levelChangeNotice = '👑 你已經站在最高難度 Lv.3 巔峰，繼續保持連勝！';
+          } else {
+            const needMore = 2 - session.levelConsecutiveCorrect;
+            levelChangeNotice = needMore === 1
+              ? '✨ 再連對 1 題就能往更高難度升級囉！'
+              : '🌱 答對了！繼續累積連對次數吧！';
+          }
+        }
+
+        persistState();
+        refreshHud(session.overallStreak);
+        updateLevelLadderUI();
+
+        // 3. 觸發多感官音效 + 噴發星星彩花 + 浮動加分徽章
+        if (leveledUp) {
+          playLevelUpFanfare();
+        } else {
+          playComboChime(session.overallStreak);
+        }
+        spawnCelebrationVFX(clickedBtn, session.overallStreak, leveledUp);
+
+        // 4. 更新按鈕為發光翠綠色
+        allBtns.forEach(b => b.disabled = true);
+        clickedBtn.classList.remove('bg-[#F8FAFC]', 'border-[#CBD5E1]', 'border-b-[#94A3B8]', 'hover:bg-[#EFF6FF]');
+        clickedBtn.classList.add('bg-[#ECFDF5]', 'border-[#10B981]', 'border-b-[#047857]', 'text-[#065F46]');
+        clickedBtn.querySelector('.opt-pill').classList.remove('bg-[#E2E8F0]', 'text-[#334155]');
+        clickedBtn.querySelector('.opt-pill').classList.add('bg-[#10B981]', 'text-white');
+
+        // 5. 顯示上方鼓勵讚美橫幅
+        const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
+        praiseBanner.classList.remove('hidden');
+        if (leveledUp) {
+          praiseBanner.className = 'mb-4 rounded-3xl border-3 border-[#F59E0B] bg-gradient-to-r from-[#FEF3C7] via-[#FDE68A] to-[#FEF3C7] p-3.5 sm:p-4 text-center shadow-md animate-levelup';
+          document.getElementById('praise-banner-text').textContent = '🎊 LEVEL UP! 難度升級大成功！';
+          document.getElementById('praise-banner-sub').textContent = levelChangeNotice;
+        } else if (overcameMistake) {
+          praiseBanner.className = 'mb-4 rounded-3xl border-3 border-[#EC4899] bg-[#FDF2F8] p-3.5 sm:p-4 text-center shadow-md animate-levelup';
+          document.getElementById('praise-banner-text').textContent = '💖 成功克服錯題！You Did It!';
+          document.getElementById('praise-banner-sub').textContent = '這題已經從你的錯題庫畢業囉！';
+        } else {
+          praiseBanner.className = 'mb-4 rounded-3xl border-3 border-[#34D399] bg-[#ECFDF5] p-3.5 sm:p-4 text-center shadow-md animate-levelup';
+          document.getElementById('praise-banner-text').textContent = praise.main;
+          document.getElementById('praise-banner-sub').textContent = levelChangeNotice || praise.sub;
+        }
+
+        // 6. 顯示解析小幫手
+        feedbackPanel.className = 'rounded-3xl border-3 border-[#34D399] bg-[#ECFDF5] p-4 sm:p-5 animate-pop';
+        document.getElementById('feedback-icon').textContent = '🌟';
+        document.getElementById('feedback-heading').textContent = '📖 解析小幫手';
+        document.getElementById('feedback-heading').className = 'text-lg sm:text-xl font-black text-[#065F46] mb-1';
+        document.getElementById('feedback-detail').textContent = q.explanation;
+
+        retryBtn.classList.add('hidden');
+        nextBtn.classList.remove('hidden');
+        nextLabel.textContent = isLastQuestion ? '領取小星星成就證書' : '下一題';
+        nextBtn.onclick = (ev) => goNextQuestion(ev);
+
+        speakEn(q.audioText, 0.9);
+      } else {
+        // ==================== 答錯時：溫柔木琴音 + 適性降級回基礎觀念 ====================
+        playSoftWoodblock();
+        session.firstTryOnCurrent = false;
+        session.overallStreak = 0;
+        session.levelConsecutiveCorrect = 0;
+
+        // 記錄進錯題庫
+        if (!state.mistakeIds.includes(q.id)) {
+          state.mistakeIds.push(q.id);
+        }
+
+        // 適性降級：若目前在 Lv.3 或 Lv.2，下一題自動降回較簡單的基礎觀念題
+        let stepDownText = '';
+        if (session.mode !== 'mistakes') {
+          if (session.currentLevel > 1) {
+            session.currentLevel -= 1;
+            const lowerName = session.currentLevel === 1 ? '🌱 Lv.1 基礎觀念' : '🌿 Lv.2 進階應用';
+            stepDownText = `\n📉 沒關係！系統已貼心將下一題調整為【${lowerName}】，幫你把基礎觀念練得更穩喔！`;
+          } else {
+            stepDownText = '\n🌱 我們現在就在最親切的 Lv.1 基礎觀念關卡，慢慢看提示再試一次吧！';
+          }
+        }
+
+        persistState();
+        refreshHud(0);
+        updateLevelLadderUI();
+
+        clickedBtn.disabled = true;
+        clickedBtn.classList.remove('bg-[#F8FAFC]', 'border-[#CBD5E1]', 'border-b-[#94A3B8]', 'hover:bg-[#EFF6FF]');
+        clickedBtn.classList.add('bg-[#FFF1F2]', 'border-[#FDA4AF]', 'border-b-[#F43F5E]', 'text-[#9F1239]', 'animate-nudge');
+
+        praiseBanner.classList.add('hidden');
+        feedbackPanel.className = 'rounded-3xl border-3 border-[#FBBF24] bg-[#FFFBEB] p-4 sm:p-5 animate-pop';
+        document.getElementById('feedback-icon').textContent = '🌱';
+        document.getElementById('feedback-heading').textContent = '沒關係，答錯不會扣分！我們一起看提示再試一次';
+        document.getElementById('feedback-heading').className = 'text-lg sm:text-xl font-black text-[#92400E] mb-1';
+        document.getElementById('feedback-detail').textContent =
+          `💡 小提示：${q.hint}${stepDownText}`;
+
+        retryBtn.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+        nextLabel.textContent = isLastQuestion ? '看解析並領取證書' : '看解析並繼續';
+        nextBtn.onclick = (ev) => revealAnswerAndProceed(q, isLastQuestion, ev);
+      }
+    }
+
+    function retryCurrentQuestion(e) {
+      if (e) triggerButtonRipple(e);
+      playTapPop();
+      document.getElementById('feedback-panel').classList.add('hidden');
+    }
+
+    function revealAnswerAndProceed(q, isLastQuestion, e) {
+      if (e) triggerButtonRipple(e);
+      playTapPop();
+      session.questionFinished = true;
+      session.answeredCount += 1;
+
+      session.trajectory.push({
+        step: session.answeredCount,
+        level: q.level,
+        firstTry: false
+      });
+
+      document.getElementById('btn-retry-soft').classList.add('hidden');
+
+      const allBtns = document.querySelectorAll('.opt-btn');
+      allBtns.forEach((b, idx) => {
+        b.disabled = true;
+        if (session.shuffledOptions[idx] === q.answer) {
+          b.classList.remove('bg-[#F8FAFC]', 'border-[#CBD5E1]');
+          b.classList.add('bg-[#ECFDF5]', 'border-[#10B981]', 'border-b-[#047857]', 'text-[#065F46]');
+          b.querySelector('.opt-pill').classList.remove('bg-[#E2E8F0]', 'text-[#334155]');
+          b.querySelector('.opt-pill').classList.add('bg-[#10B981]', 'text-white');
+        }
+      });
+
+      document.getElementById('feedback-icon').textContent = '📘';
+      document.getElementById('feedback-heading').textContent = '📖 解析小幫手（已收入錯題再練習）';
+      document.getElementById('feedback-heading').className = 'text-lg sm:text-xl font-black text-[#1E3A8A] mb-1';
+      document.getElementById('feedback-detail').textContent = q.explanation;
+
+      const nextBtn = document.getElementById('btn-next-step');
+      document.getElementById('btn-next-label').textContent = isLastQuestion ? '領取小星星成就證書' : '下一題';
+      nextBtn.onclick = (ev) => goNextQuestion(ev);
+      speakEn(q.audioText, 0.85);
+    }
+
+    function goNextQuestion(e) {
+      if (e) triggerButtonRipple(e);
+      playTapPop();
+      document.getElementById('praise-banner').classList.add('hidden');
+
+      if (session.answeredCount < session.targetTotal) {
+        loadNextAdaptiveQuestion();
+      } else {
+        openCertificate();
+      }
+    }
+
+    // ==================== 8. 小星星英語學習成就證書與 SVG 難度軌跡圖 ====================
+    function buildTrajectorySVG() {
+      const data = session.trajectory;
+      if (!data || data.length === 0) {
+        return '<div class="text-center text-xs font-bold text-gray-400 py-4">尚無作答軌跡資料</div>';
+      }
+
+      const w = Math.max(320, data.length * 42 + 70);
+      const h = 135;
+      const levelY = { 3: 28, 2: 68, 1: 108 };
+
+      let polylinePoints = [];
+      let dotsSvg = '';
+      let labelsSvg = '';
+
+      data.forEach((pt, idx) => {
+        const x = 68 + idx * 42;
+        const y = levelY[pt.level] || 108;
+        polylinePoints.push(`${x},${y}`);
+        const dotColor = pt.firstTry ? '#10B981' : '#F59E0B';
+        dotsSvg += `<circle cx="${x}" cy="${y}" r="6.5" fill="${dotColor}" stroke="#FFFFFF" stroke-width="2"/>`;
+        labelsSvg += `<text x="${x}" y="128" text-anchor="middle" font-size="10" font-weight="800" fill="#64748B">Q${pt.step}</text>`;
+      });
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="h-32 w-auto mx-auto">
+          <line x1="56" y1="28" x2="${w - 15}" y2="28" stroke="#FDE68A" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <line x1="56" y1="68" x2="${w - 15}" y2="68" stroke="#BFDBFE" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <line x1="56" y1="108" x2="${w - 15}" y2="108" stroke="#A7F3D0" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <text x="8" y="32" font-size="11" font-weight="900" fill="#B45309">Lv.3 挑戰</text>
+          <text x="8" y="72" font-size="11" font-weight="900" fill="#1D4ED8">Lv.2 進階</text>
+          <text x="8" y="112" font-size="11" font-weight="900" fill="#047857">Lv.1 基礎</text>
+          <polyline fill="none" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints.join(' ')}"/>
+          ${dotsSvg}
+          ${labelsSvg}
+        </svg>`;
+    }
+
+    function openCertificate() {
+      playLevelUpFanfare();
+      const who = `${state.seat ? state.seat + ' ' : ''}${state.name || '小星星勇者'}`.trim();
+      document.getElementById('cert-student-info').textContent = who;
+
+      const today = new Date();
+      document.getElementById('cert-date').textContent =
+        `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+
+      document.getElementById('cert-stars').textContent = `⭐ ${state.stars}`;
+      document.getElementById('cert-max-streak').textContent = `🔥 ${session.maxStreak} 題`;
+
+      const lvLabelMap = {
+        1: '🌱 Lv.1 基礎觀念',
+        2: '🌿 Lv.2 進階應用',
+        3: '🌳 Lv.3 綜合挑戰'
+      };
+      document.getElementById('cert-max-level').textContent = lvLabelMap[session.maxLevelReached] || '🌱 Lv.1';
+
+      const sessionAcc = session.targetTotal > 0
+        ? Math.round((session.firstTryCorrectCount / session.targetTotal) * 100)
+        : 0;
+      document.getElementById('cert-session-acc').textContent = `${sessionAcc}%`;
+
+      document.getElementById('cert-trajectory-svg').innerHTML = buildTrajectorySVG();
+
+      const listenAll = QUESTION_BANK.filter(q => q.category === 'listening');
+      const readAll = QUESTION_BANK.filter(q => q.category === 'reading');
+      const lDone = listenAll.filter(q => state.masteredIds.includes(q.id)).length;
+      const rDone = readAll.filter(q => state.masteredIds.includes(q.id)).length;
+
+      document.getElementById('cert-listen-acc').textContent =
+        `${lDone} / 30 (${Math.round((lDone / 30) * 100)}%)`;
+      document.getElementById('cert-read-acc').textContent =
+        `${rDone} / 30 (${Math.round((rDone / 30) * 100)}%)`;
+      document.getElementById('cert-mistake-count').textContent = state.mistakeIds.length;
+
+      switchScreen('screen-certificate');
+    }
+
+    // 初始化啟動
+    loadSavedState();
+  </script>
+</body>
+</html>
